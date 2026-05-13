@@ -8,8 +8,11 @@ async function handlergenerateNewShortUrl(req, res){
         shortId : shortId,
         redirectUrl : body.url,
         visitHistory : [],
+        createdBy : req.user._id,
     })
-    return res.json({id : shortId});
+    return res.render('home', {
+        id : shortId,
+    })
 }
 
 async function handlergetAnalytics(req, res){
@@ -18,7 +21,25 @@ async function handlergetAnalytics(req, res){
     return res.json({totalClicks : result.visitHistory.length, analytics : result.visitHistory})
 }
 
+async function handlergetUserById(req, res){
+    const shortId = req.params.shortId;
+    const entry = await URL.findOneAndUpdate(
+        {
+        shortId
+        }, 
+        {
+        $push : {
+            visitHistory : {
+                timestamp : Date.now()
+            },
+        }, 
+        }
+    )
+    res.redirect(entry.redirectUrl)
+}
+
 module.exports = {
     handlergenerateNewShortUrl, 
     handlergetAnalytics,
+    handlergetUserById,
 }
